@@ -375,7 +375,7 @@
         <h1>Connexion</h1>
         <p>Bienvenue dans votre espace de gestion avancé</p>
     </header>
-    <form class="login-form">
+    <form class="login-form" method="post">
         {% csrf_token %}
         {% for field in form %}
             <div class="form-group">
