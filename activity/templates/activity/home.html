@@ -223,7 +223,7 @@
         .activity-dates {
             display: flex;
             justify-content: space-between;
-            font-size: 0.875rem;
+            font-size: 0.835rem;
             color: var(--text-secondary);
             margin-bottom: 1rem;
         }
@@ -528,6 +528,38 @@
         </div>
         <div class="activities-grid" id="activitiesGrid">
             <!-- Activities will be dynamically added here -->
+            {% for activity in activities %}
+                <div class="activity-card">
+                    <h3>{{ activity.name }}</h3>
+                    <p>{{ activity.description }}</p>
+                    <div class="activity-dates">
+                        <span>Opens: {{ activity.opening_date|time }}</span>
+                        <span>Closes: {{ activity.closing_date }}</span>
+                    </div>
+                    <div class="activity-actions">
+                        <button class="btn btn-icon btn-outline edit-btn" data-id="{{ activity.id }}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                 class="feather feather-edit-2">
+                                <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
+                            </svg>
+                        </button>
+                        <button class="btn btn-icon btn-outline delete-btn" data-id="{{ activity.id }}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                 class="feather feather-trash-2">
+                                <polyline points="3 6 5 6 21 6"></polyline>
+                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                <line x1="10" y1="11" x2="10" y2="17"></line>
+                                <line x1="14" y1="11" x2="14" y2="17"></line>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+            {% endfor %}
         </div>
     </main>
 </div>
@@ -539,7 +571,8 @@
             <h2 id="modalTitle">Add Activity</h2>
             <button class="modal-close" id="closeModal">&times;</button>
         </div>
-        <form id="activityForm">
+        <form id="activityForm" method="post">
+            {% csrf_token %}
             <input type="hidden" id="activityId">
             {#            <div class="form-group">#}
             {#                <label for="name">Name</label>#}
@@ -555,9 +588,9 @@
             {#            </div> #}
             {% for field in form %}
                 <div class="form-group">
-                    <label for="closingDate">{{ field.label }}</label>
+                    <label for="">{{ field.label }}</label>
                     {{ field }}
-{#                    <input type="datetime-local" id="closingDate" name="closingDate" required>#}
+                    {#                    <input type="datetime-local" id="closingDate" name="closingDate" required>#}
                 </div>
             {% endfor %}
             <button type="submit" class="btn btn-primary">Save Activity</button>
@@ -588,29 +621,31 @@
     const searchInput = document.getElementById('searchInput');
 
     // Sample activities data (replace with actual data from your backend)
-    let activities = [
-        {
-            id: 1,
-            name: 'Team Building',
-            description: 'Annual team building event to strengthen collaboration and communication within the company.',
-            openingDate: '2023-06-01T09:00',
-            closingDate: '2023-06-03T17:00'
-        },
-        {
-            id: 2,
-            name: 'Project Kickoff',
-            description: 'Kickoff meeting for the new client project, discussing goals, timelines, and resource allocation.',
-            openingDate: '2023-06-05T10:00',
-            closingDate: '2023-06-05T12:00'
-        },
-        {
-            id: 3,
-            name: 'Client Presentation',
-            description: 'Presenting new features and project progress to the client, gathering feedback for future iterations.',
-            openingDate: '2023-06-10T14:00',
-            closingDate: '2023-06-10T16:00'
-        },
-    ];
+    /* let activities = [
+         {
+             id: 1,
+             name: 'Team Building',
+             description: 'Annual team building event to strengthen collaboration and communication within the company.',
+             openingDate: '2023-06-01T09:00',
+             closingDate: '2023-06-03T17:00'
+         },
+         {
+             id: 2,
+             name: 'Project Kickoff',
+             description: 'Kickoff meeting for the new client project, discussing goals, timelines, and resource allocation.',
+             openingDate: '2023-06-05T10:00',
+             closingDate: '2023-06-05T12:00'
+         },
+         {
+             id: 3,
+             name: 'Client Presentation',
+             description: 'Presenting new features and project progress to the client, gathering feedback for future iterations.',
+             openingDate: '2023-06-10T14:00',
+             closingDate: '2023-06-10T16:00'
+         },
+     ];
+
+     */
 
     // Event Listeners
     addActivityBtn.addEventListener('click', () => openModal());
@@ -648,7 +683,7 @@
     }
 
     function handleFormSubmit(e) {
-        e.preventDefault();
+        {#e.preventDefault();#}
         const formData = new FormData(activityForm);
         const activityData = Object.fromEntries(formData.entries());
         const activityId = document.getElementById('activityId').value;
@@ -673,54 +708,56 @@
         renderActivities();
     }
 
-    function renderActivities(filteredActivities = activities) {
-        activitiesGrid.innerHTML = '';
-        filteredActivities.forEach((activity, index) => {
-            const activityCard = createActivityCard(activity);
-            gsap.fromTo(activityCard,
-                {opacity: 0, y: 20},
-                {opacity: 1, y: 0, duration: 0.5, delay: index * 0.1}
-            );
-            activitiesGrid.appendChild(activityCard);
-        });
-    }
+    /** function renderActivities(filteredActivities = activities) {
+     activitiesGrid.innerHTML = '';
+     filteredActivities.forEach((activity, index) => {
+     const activityCard = createActivityCard(activity);
+     gsap.fromTo(activityCard,
+     {opacity: 0, y: 20},
+     {opacity: 1, y: 0, duration: 0.5, delay: index * 0.1}
+     );
+     activitiesGrid.appendChild(activityCard);
+     });
+     }
 
-    function createActivityCard(activity) {
-        const card = document.createElement('div');
-        card.className = 'activity-card';
-        card.innerHTML = `
-                <h3>${activity.name}</h3>
-                <p>${activity.description}</p>
-                <div class="activity-dates">
-                    <span>Opens: ${formatDate(activity.openingDate)}</span>
-                    <span>Closes: ${formatDate(activity.closingDate)}</span>
-                </div>
-                <div class="activity-actions">
-                    <button class="btn btn-icon btn-outline edit-btn" data-id="${activity.id}">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-edit-2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>
-                    </button>
-                    <button class="btn btn-icon btn-outline delete-btn" data-id="${activity.id}">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-trash-2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
-                    </button>
-                </div>
-            `;
+     function createActivityCard(activity) {
+     const card = document.createElement('div');
+     card.className = 'activity-card';
+     card.innerHTML = `
+     <h3>${activity.name}</h3>
+     <p>${activity.description}</p>
+     <div class="activity-dates">
+     <span>Opens: ${formatDate(activity.openingDate)}</span>
+     <span>Closes: ${formatDate(activity.closingDate)}</span>
+     </div>
+     <div class="activity-actions">
+     <button class="btn btn-icon btn-outline edit-btn" data-id="${activity.id}">
+     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-edit-2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>
+     </button>
+     <button class="btn btn-icon btn-outline delete-btn" data-id="${activity.id}">
+     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-trash-2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+     </button>
+     </div>
+     `;
 
-        const editBtn = card.querySelector('.edit-btn');
-        const deleteBtn = card.querySelector('.delete-btn');
+     const editBtn = card.querySelector('.edit-btn');
+     const deleteBtn = card.querySelector('.delete-btn');
 
-        editBtn.addEventListener('click', () => openModal(activity));
-        deleteBtn.addEventListener('click', () => deleteActivity(activity.id));
+     editBtn.addEventListener('click', () => openModal(activity));
+     deleteBtn.addEventListener('click', () => deleteActivity(activity.id));
 
-        return card;
-    }
+     return card;
+     }
 
-    function deleteActivity(id) {
-        if (confirm('Are you sure you want to delete this activity?')) {
-            activities = activities.filter(a => a.id !== id);
-            renderActivities();
-            showToast('Activity deleted successfully', 'success');
-        }
-    }
+     function deleteActivity(id) {
+     if (confirm('Are you sure you want to delete this activity?')) {
+     activities = activities.filter(a => a.id !== id);
+     renderActivities();
+     showToast('Activity deleted successfully', 'success');
+     }
+     }
+
+     */
 
     function showToast(message, type = 'success') {
         toast.querySelector('.toast-message').textContent = message;
@@ -747,11 +784,11 @@
             activity.name.toLowerCase().includes(searchTerm) ||
             activity.description.toLowerCase().includes(searchTerm)
         );
-        renderActivities(filteredActivities);
+        // renderActivities(filteredActivities);
     }
 
     // Initial render
-    renderActivities();
+    // renderActivities();
 
     // Dark mode toggle (you can add a button to trigger this)
     function toggleDarkMode() {
