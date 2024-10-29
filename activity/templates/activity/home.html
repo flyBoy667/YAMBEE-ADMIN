@@ -529,6 +529,7 @@
         <div class="activities-grid" id="activitiesGrid">
             <!-- Activities will be dynamically added here -->
             {% for activity in activities %}
+                {% include 'shared/modals/editModal.html' with activity=activity %}
                 <div class="activity-card">
                     <h3>{{ activity.name }}</h3>
                     <p>{{ activity.description }}</p>
@@ -545,6 +546,7 @@
                                 <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
                             </svg>
                         </button>
+
                         <form action="{% url 'delete-activity' activity.id %}" method="post">
                             {% csrf_token %}
                             <button class="btn btn-icon btn-outline delete-btn" data-id="{{ activity.id }}">
@@ -624,6 +626,8 @@
     const modalTitle = document.getElementById('modalTitle');
     const toast = document.getElementById('toast');
     const searchInput = document.getElementById('searchInput');
+    const editBtn = document.getElementById('edit-btn')
+
 
     // Sample activities data (replace with actual data from your backend)
     /* let activities = [
@@ -658,6 +662,15 @@
     activityForm.addEventListener('submit', handleFormSubmit);
     searchInput.addEventListener('input', handleSearch);
 
+    editBtn.addEventListener('click', (e) => {
+        e.preventDefault()
+        console.log('yes')
+        openModal()
+
+
+    })
+
+
     // Functions
     function openModal(activity = null) {
         modalTitle.textContent = activity ? 'Edit Activity' : 'Add Activity';
@@ -665,7 +678,7 @@
             document.getElementById('activityId').value = activity.id;
             document.getElementById('name').value = activity.name;
             document.getElementById('description').value = activity.description;
-            document.getElementById('closingDate').value = formatDateTimeForInput(activity.closingDate);
+            document.getElementById('closingDate').value = activity.closingDate;
         } else {
             activityForm.reset();
             document.getElementById('activityId').value = '';
