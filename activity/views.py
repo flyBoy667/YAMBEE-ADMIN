@@ -1,3 +1,4 @@
+from django.http import JsonResponse
 from django.shortcuts import render, redirect, get_object_or_404
 
 from activity.forms import ActivityForm
@@ -35,3 +36,35 @@ def delete_activity(request, pk):
     if request.method == 'POST':
         activity.delete()
         return redirect('activity')
+
+
+def employees(request):
+    users = get_users()
+
+    context = {
+        'users': users
+    }
+
+    return render(request, 'activity/employee.html', context=context)
+
+
+def get_employees(request):
+    users = get_users()
+    if users:
+        # Convertir chaque instance de `User` en un dictionnaire
+        users_data = [
+            {
+                "id": user.id,
+                "name": user.name,
+                "pc_address_mac": user.pc_address_mac,
+                "phone_address_mac": user.phone_address_mac,
+                "phone_number": user.phone_number,
+                "activity": user.activity,
+                "pointed": user.pointed,
+            }
+            for user in users
+        ]
+    else:
+        users_data = []
+
+    return JsonResponse({"result": users_data})
