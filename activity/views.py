@@ -3,7 +3,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 
 from activity.forms import ActivityForm
 from activity.models import Activity
-from services.users import get_users
+from services.users import get_users, Session, create_user
 
 
 # Create your views here.
@@ -68,3 +68,12 @@ def get_employees(request):
         users_data = []
 
     return JsonResponse({"result": users_data})
+
+
+def create_employee(request):
+    if request.method == "POST":
+        data = request.POST
+        with Session() as session:
+            create_user(session, data)
+
+    return render(request, "activity/employee.html")

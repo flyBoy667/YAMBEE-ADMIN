@@ -22,7 +22,25 @@ def get_users():
     finally:
         session.close()
 
-# def pointe_user(user):
+
+def create_user(session, data):
+    try:
+        new_user = User(
+            name=data.get('name'),
+            phone_number=data.get('phone_number'),
+            pc_address_mac=data.get('pc_address_mac'),
+            phone_address_mac=data.get('phone_address_mac'),
+            activity=data.get('activity')
+        )
+        session.add(new_user)
+        session.commit()
+        return new_user
+    except SQLAlchemyError as ex:
+        session.rollback()
+        print(f"Error lors de la création de l'utilisateur : {ex}")
+        return None
+
+    # def pointe_user(user):
 #     session = Session()
 #     try:
 #         user.pointed = True
