@@ -25,9 +25,10 @@ def get_users():
 
 def create_user(session, data):
     try:
+        phone_number = data.get('phone_number') + '@c.us'
         new_user = User(
             name=data.get('name'),
-            phone_number=data.get('phone_number'),
+            phone_number=phone_number,
             pc_address_mac=data.get('pc_address_mac'),
             phone_address_mac=data.get('phone_address_mac'),
             activity=data.get('activity')
@@ -39,6 +40,8 @@ def create_user(session, data):
         session.rollback()
         print(f"Error lors de la création de l'utilisateur : {ex}")
         return None
+    finally:
+        session.close()
 
     # def pointe_user(user):
 #     session = Session()
